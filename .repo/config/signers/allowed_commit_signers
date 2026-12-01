@@ -1,0 +1,25 @@
+# Signers for any commit in this repository
+
+# Human, offline: made with seedtool-cli 0.4.0 (32-byte seed) and bc-envelope-cli 0.35.0 (envelope generate prvkeys --signing ssh-ed25519), protection: kept offline, seed backed up as SSKR shares and an Argon2id-locked envelope
+# SHA256:TNK7EPumfe+U9/d/Pma2VQ0fXrK4eZupYsqpRk9UFYE
+@ChristopherA/cold-root namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF/JOYZ3x6QbQM0iRIFf9j1GKu9cI6G4TKM1Kxq2lkiV
+
+# Human, YubiKey 5C NFC: made with OpenSSH 10.6p2 ssh-keygen -t ed25519-sk -O resident -O application=ssh:policy -O verify-required, protection: touch and PIN
+# SHA256:B2XSEQ/unKmBX76OfL73a+83h7inA4yZAM8Y66f9g3A
+@ChristopherA/yubikey-policy namespaces="git" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIMKIqhFG38vieN/ueWT58U50LMSo7ukNKYz/vVjAjad5AAAACnNzaDpwb2xpY3k=
+
+# Human, YubiKey 5C NFC: made with OpenSSH 10.6p2 ssh-keygen -t ed25519-sk -O resident -O application=ssh:git-signing, protection: touch
+# SHA256:ZpU4/LVyejMIK98wXbfjYmLIWfUgq/fLfATW0KtOZDo
+@ChristopherA/yubikey namespaces="git" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIEr+pfL48Cqr3z6DoyUni6CpLje8DHv70Z3T3wkYNycxAAAAD3NzaDpnaXQtc2lnbmluZw==
+
+# Human, seshat: made with sc_auth create-ctk-identity -l sign_se_ecdsa-seshat.local-christophera_2026-03-21 -k p-256-ne -t bio, protection bio
+# SHA256:fH2+IBmxMTTkfFlwrrm+e8dmhZjw5WdTOAGFKuCPk5c
+@ChristopherA/seshat-se namespaces="git" sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBJc5b9L0f0kHNMq4ivzNFikOYvsuD7IE9CBBlJ3HpCMB6FkEv4RE7qBOmqTuLnlu9SPIfPpZdUDUVC+goNVz8gkAAAAEc3NoOg==
+
+# Human, chryseikori: made with sc_auth create-ctk-identity -l sign_se_ecdsa-chryseikori.local-christophera_2026-05-07 -k p-256-ne -t bio, protection bio
+# SHA256:Vzkl4/K78dc1t9UkNOKex3ZUuW62u/Z0DVBKmLyD5fM
+@ChristopherA/chryseikori-se namespaces="git" sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBI2g1KU43cEF3/7vU0CTe5lStJx1EKjpK19jr6fLetqRi0nEiY/vZvEN8PVg9XFLxlHvw/NhFWr3869U72SUQboAAAAEc3NoOg==
+
+# Human, athena: made with sc_auth create-ctk-identity -l sign_se_ecdsa-athena.local-christophera_2026-04-16 -k p-256-ne -t bio, protection bio
+# SHA256:yNSBv4tnheZP9bNHOllcLxf1qcXq+LEdqVwE4ebLpEc
+@ChristopherA/athena-se namespaces="git" sk-ecdsa-sha2-nistp256@openssh.com AAAAInNrLWVjZHNhLXNoYTItbmlzdHAyNTZAb3BlbnNzaC5jb20AAAAIbmlzdHAyNTYAAABBBL0PRlODgW4Q0q6XJNAF7jYf+2CDpQCudFFKRHpyrxj1isQljydCmFTx/o7qj/npIMXirDs2pzNEQ0skqhyNFyoAAAAEc3NoOg==

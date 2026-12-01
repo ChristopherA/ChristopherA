@@ -1,0 +1,5 @@
+# Main signers: for commits on main's first-parent chain
+
+# Human, YubiKey 5C NFC: made with OpenSSH 10.6p2 ssh-keygen -t ed25519-sk -O resident -O application=ssh:policy -O verify-required, protection: touch and PIN
+# SHA256:B2XSEQ/unKmBX76OfL73a+83h7inA4yZAM8Y66f9g3A
+@ChristopherA/yubikey-policy namespaces="git" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIMKIqhFG38vieN/ueWT58U50LMSo7ukNKYz/vVjAjad5AAAACnNzaDpwb2xpY3k=

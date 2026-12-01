@@ -1,0 +1,5 @@
+# Recovery signers: the only signers who may change allowed_recovery_signers or allowed_policy_signers
+
+# Human, offline: made with seedtool-cli 0.4.0 (32-byte seed) and bc-envelope-cli 0.35.0 (envelope generate prvkeys --signing ssh-ed25519), protection: kept offline, seed backed up as SSKR shares and an Argon2id-locked envelope
+# SHA256:TNK7EPumfe+U9/d/Pma2VQ0fXrK4eZupYsqpRk9UFYE
+@ChristopherA/cold-root namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF/JOYZ3x6QbQM0iRIFf9j1GKu9cI6G4TKM1Kxq2lkiV

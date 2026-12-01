@@ -1,0 +1,128 @@
+#!/bin/sh
+# pre-push: refuse a push unless every ref it sends checks from inception.
+#
+# Git runs it with the remote's name and URL as arguments and one line per
+# ref on stdin: "<local ref> <local sha> <remote ref> <remote sha>". For each
+# ref it runs .repo/checks/check-history.sh on the commit being sent:
+#   - with --main when the remote ref is refs/heads/main;
+#   - with --old <remote sha> when the remote already holds the ref, so a
+#     push only adds to it and, for main, keeps the old tip on main's
+#     first-parent chain;
+#   - with --receipt, so each new commit's signing key has not expired now, as at
+#     the commit's own time;
+#   - with --known for each of the remote's tracking refs
+#     (refs/remotes/<remote>/*), so receipt covers only the commits the
+#     remote does not already hold, on a new branch as on an update.
+# A push that deletes a ref, or does not descend from what the remote holds,
+# is a rewind: refused unless PRE_PUSH_ALLOW_REWIND=1 is set for that one
+# push (the owner's own choice, for example redoing commit two while the
+# inception key exists). A rewind is still checked from inception.
+#
+# Before any of that, it checks that core.hooksPath names this directory,
+# .repo/git/hooks, in effect and at the local and worktree levels wherever
+# they set it (files those levels include count as theirs), and that the
+# checker and the hooks have no uncommitted changes, and refuses loudly
+# otherwise. Every local and worktree value must name it, the ones git does
+# not take included, since a later edit can drop the value that now wins.
+# System and global values are not checked on their own: git reads the
+# local level after them, so they take effect only when no local value
+# exists, and the check in effect then refuses them.
+#
+# Hooks are a client-side guard only; the real gate is checked history,
+# checked by every forge and peer on receipt. POSIX sh.
+set -u
+
+say() { printf 'pre-push: %s\n' "$*" >&2; }
+loud() {
+	printf '\npre-push: REFUSING THE PUSH: %s\n\n' "$*" >&2
+	exit 1
+}
+
+top=$(git rev-parse --show-toplevel 2>/dev/null) || loud "cannot find the working tree"
+want=.repo/git/hooks
+
+# hooks_path_ok VALUE: VALUE names this repository's .repo/git/hooks.
+hooks_path_ok() {
+	case $1 in
+	("$want" | "$want/" | "./$want" | "./$want/" | "$top/$want" | "$top/$want/") return 0 ;;
+	esac
+	return 1
+}
+for scope in local worktree; do
+	vals=$(git config --includes "--$scope" --get-all core.hooksPath 2>/dev/null)
+	rc=$?
+	case $rc in
+	(0) ;;
+	(1) continue ;;
+	(*)
+		# --worktree fails when worktree config is not enabled; the
+		# local level then is the worktree's.
+		[ "$scope" = worktree ] && continue
+		loud "cannot read core.hooksPath at the $scope level (git config exit $rc)" ;;
+	esac
+	printf '%s\n' "$vals" | while IFS= read -r v; do
+		hooks_path_ok "$v" || exit 1
+	done || loud "core.hooksPath at the $scope level is not $want: $(printf '%s' "$vals" | tr '\n' ' ')"
+done
+eff=$(git config --get core.hooksPath 2>/dev/null) || loud "core.hooksPath is not set; set it with: git config core.hooksPath $want"
+hooks_path_ok "$eff" || loud "core.hooksPath in effect is $eff, not $want"
+
+checker="$top/.repo/checks/check-history.sh"
+[ -f "$checker" ] && [ -r "$checker" ] || loud "the checker $checker is missing"
+dirty=$(git status --porcelain --untracked-files=all -- .repo/checks/check-history.sh .repo/git/hooks 2>/dev/null) ||
+	loud "cannot read the status of the checker and hooks"
+[ -z "$dirty" ] || loud "the checker or hooks differ from what is committed: $(printf '%s' "$dirty" | tr '\n' ' ')"
+
+zero=$(git hash-object -t blob /dev/null | tr '0-9a-f' '0')
+# The remote's name, or its URL when the push names no remote, in which
+# case it has no tracking refs.
+remote=${1:-}
+allow_rewind=${PRE_PUSH_ALLOW_REWIND:-0}
+fail=0
+while read -r lref lsha rref rsha; do
+	[ -n "${lref:-}" ] || continue
+	if [ "$lsha" = "$zero" ]; then
+		if [ "$allow_rewind" = 1 ]; then
+			say "deleting $rref, a rewind allowed by PRE_PUSH_ALLOW_REWIND=1"
+			continue
+		fi
+		say "refusing $rref because deleting a ref is a rewind (set PRE_PUSH_ALLOW_REWIND=1 for this push if you mean it)"
+		fail=1
+		continue
+	fi
+	if ! commit=$(git rev-parse --verify --quiet "$lsha^{commit}"); then
+		say "refusing $rref because $lsha is not a commit"
+		fail=1
+		continue
+	fi
+	set -- --receipt
+	[ "$rref" = refs/heads/main ] && set -- "$@" --main
+	for k in $(git for-each-ref --format='%(objectname)' "refs/remotes/$remote/" 2>/dev/null); do
+		set -- "$@" --known "$k"
+	done
+	if [ "$rsha" != "$zero" ]; then
+		if ! git cat-file -e "$rsha^{commit}" 2>/dev/null; then
+			if [ "$allow_rewind" != 1 ]; then
+				say "refusing $rref because the remote holds $rsha, which this repository lacks; fetch first"
+				fail=1
+				continue
+			fi
+		elif git merge-base --is-ancestor "$rsha" "$commit"; then
+			set -- "$@" --old "$rsha"
+		elif [ "$allow_rewind" != 1 ]; then
+			say "refusing $rref because it does not descend from the remote's $rsha, a rewind (set PRE_PUSH_ALLOW_REWIND=1 for this push if you mean it)"
+			fail=1
+			continue
+		else
+			say "rewinding $rref from $rsha, allowed by PRE_PUSH_ALLOW_REWIND=1"
+		fi
+	fi
+	if out=$("$checker" "$@" "$commit" 2>&1); then
+		say "$rref: $out"
+	else
+		say "refusing $rref because the history does not check: $out"
+		fail=1
+	fi
+done
+[ "$fail" -eq 0 ] || loud "a ref above does not check"
+exit 0
