@@ -8,6 +8,10 @@
 # SHA256:B2XSEQ/unKmBX76OfL73a+83h7inA4yZAM8Y66f9g3A
 @ChristopherA/yubikey-policy namespaces="git" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIMKIqhFG38vieN/ueWT58U50LMSo7ukNKYz/vVjAjad5AAAACnNzaDpwb2xpY3k=
 
+# Human, YubiKey 5C NFC: made with OpenSSH 10.6p2 ssh-keygen -t ed25519-sk -O resident -O application=ssh:maintainer -O verify-required -O write-attestation, protection: touch and PIN; for maintaining other repositories
+# SHA256:XKTRphLRNA48Yj4Dm+gi3//zErsZEZfKmlym05UblgM
+@ChristopherA/yubikey-maintainer namespaces="git" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIMG+LyXFe95VIXCYgeZPJymkb3Xok/09OlTiqGYsT2kFAAAADnNzaDptYWludGFpbmVy
+
 # Human, YubiKey 5C NFC: made with OpenSSH 10.6p2 ssh-keygen -t ed25519-sk -O resident -O application=ssh:git-signing, protection: touch
 # SHA256:ZpU4/LVyejMIK98wXbfjYmLIWfUgq/fLfATW0KtOZDo
 @ChristopherA/yubikey namespaces="git" sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIEr+pfL48Cqr3z6DoyUni6CpLje8DHv70Z3T3wkYNycxAAAAD3NzaDpnaXQtc2lnbmluZw==
